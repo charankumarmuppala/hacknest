@@ -1181,26 +1181,37 @@
 
                         <!-- My Active Hackathons -->
                         <section class="dashboard-section" id="hackathons-section">
+                            {% if error %}
+                            <p role="alert" style="color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); border-radius: 8px; padding: 12px 16px;">{{ error }}</p>
+                            {% endif %}
                             <h3 class="section-title">My Active Hackathons</h3>
                             <div class="hackathon-list">
-                                <!-- Hackathon 1 -->
+                                {% for hackathon in organized_hackathons %}
                                 <div class="hackathon-row-card">
                                     <div class="hack-meta">
-                                        <h4 class="hack-name">Global AI Hackathon 2026</h4>
+                                        <h4 class="hack-name">{{ hackathon.title }}</h4>
                                         <div class="hack-details">
-                                            <span>📚 AI & Machine Learning</span>
-                                            <span>📅 Starts: July 25, 2026</span>
-                                            <span>⏰ Reg. Deadline: July 22, 2026</span>
-                                            <span>👥 340 Joined</span>
+                                            <span>📚 {{ hackathon.category|default:"General" }}</span>
+                                            <span>📅 Starts: {{ hackathon.start_date|date:"M d, Y" }}</span>
+                                            <span>⏰ Reg. Deadline: {{ hackathon.registration_deadline|date:"M d, Y" }}</span>
+                                            <span>👥 {{ hackathon.registrations.count }} Joined</span>
                                         </div>
                                     </div>
-                                    <span class="status-badge ongoing">Ongoing</span>
+                                    <span class="status-badge upcoming">{{ hackathon.status }}</span>
                                     <div style="display: flex; gap: 8px;">
-                                        <button class="btn-manage">Manage</button>
-                                        <button class="btn-delete-hack"
-                                            style="background: none; border: 1px solid #ef4444; color: #ef4444; border-radius: 20px; padding: 8px 18px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Delete</button>
+                                        <a class="btn-manage" href="{% url 'hackathon_detail' hackathon.id %}" style="text-decoration:none;">View</a>
+                                        <form action="{% url 'orihome' %}" method="POST" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_hackathon">
+                                            <input type="hidden" name="hackathon_id" value="{{ hackathon.id }}">
+                                            <button type="submit" class="btn-delete-hack"
+                                                style="background: none; border: 1px solid #ef4444; color: #ef4444; border-radius: 20px; padding: 8px 18px; font-size: 12px; font-weight: 600; cursor: pointer;">Delete</button>
+                                        </form>
                                     </div>
                                 </div>
+                                {% empty %}
+                                <p style="color: var(--text-muted);">No active hackathons yet. Use Create Hackathon to publish one.</p>
+                                {% endfor %}
 
                             </div>
                         </section>
@@ -1434,15 +1445,17 @@
             <button id="close-modal-btn"
                 style="position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">&times;</button>
             <h3 class="section-title" style="border-left-width: 4px;">Create New Hackathon</h3>
-            <form id="create-hackathon-form" style="display: flex; flex-direction: column; gap: 16px;">
+            <form id="create-hackathon-form" method="POST" style="display: flex; flex-direction: column; gap: 16px;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_hackathon">
                 <div style="display: flex; flex-direction: column; gap: 6px;">
                     <label style="font-size: 13px; color: var(--text-muted);">Hackathon Name</label>
-                    <input type="text" id="modal-hack-name" class="form-control"
+                    <input type="text" id="modal-hack-name" name="title" class="form-control"
                         placeholder="e.g., GreenTech Innovation" required>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 6px;">
                     <label style="font-size: 13px; color: var(--text-muted);">Category</label>
-                    <select id="modal-hack-category" class="form-control"
+                    <select id="modal-hack-category" name="category" class="form-control"
                         style="background-color: var(--bg-input); color: white;" required>
                         <option value="AI & Machine Learning">AI & Machine Learning</option>
                         <option value="Blockchain & DApps">Blockchain & DApps</option>
@@ -1454,13 +1467,41 @@
                 <div style="display: flex; gap: 16px;">
                     <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
                         <label style="font-size: 13px; color: var(--text-muted);">Start Date</label>
-                        <input type="date" id="modal-hack-start" class="form-control" required>
+                        <input type="date" id="modal-hack-start" name="start_date" class="form-control" required>
                     </div>
                     <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
                         <label style="font-size: 13px; color: var(--text-muted);">Reg. Deadline</label>
-                        <input type="date" id="modal-hack-deadline" class="form-control" required>
+                        <input type="date" id="modal-hack-deadline" name="registration_deadline" class="form-control" required>
                     </div>
                 </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-size: 13px; color: var(--text-muted);">End Date</label>
+                    <input type="date" name="end_date" class="form-control" required>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-size: 13px; color: var(--text-muted);">Required Skills</label>
+                    <input type="text" name="required_skills" class="form-control" placeholder="Python, Machine Learning">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-size: 13px; color: var(--text-muted);">Description</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+                <div style="display: flex; gap: 16px;">
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                        <label style="font-size: 13px; color: var(--text-muted);">Difficulty</label>
+                        <select name="difficulty_level" class="form-control" style="background-color: var(--bg-input); color:white;">
+                            <option>Beginner</option><option selected>Intermediate</option><option>Advanced</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+                        <label style="font-size: 13px; color: var(--text-muted);">Mode</label>
+                        <select name="mode" class="form-control" style="background-color: var(--bg-input); color:white;">
+                            <option>Online</option><option>Offline</option><option>Hybrid</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" name="eligibility_criteria" value="Open to all students">
+                <input type="hidden" name="location" value="">
                 <button type="submit" class="btn-action-primary"
                     style="margin-top: 10px; width: 100%; justify-content: center;">Publish Hackathon</button>
             </form>
@@ -1803,9 +1844,14 @@
 
             function openModal(e) {
                 if (e) e.preventDefault();
-                const hackCards = document.querySelectorAll(".hackathon-row-card");
-                if (hackCards.length >= 1) {
-                    showToast("You can only host one hackathon at a time. Delete or complete your current hackathon first.", "warning");
+                const activeHackathonCards = Array.from(
+                    document.querySelectorAll(".hackathon-row-card")
+                ).filter(card => {
+                    const statusBadge = card.querySelector(".status-badge");
+                    return statusBadge && statusBadge.innerText.trim().toLowerCase() === "published";
+                });
+                if (activeHackathonCards.length >= 15) {
+                    showToast("You can host up to 15 active hackathons. Delete or complete one before creating another.", "warning");
                     return;
                 }
                 if (createModal) createModal.style.display = "flex";
@@ -1823,56 +1869,6 @@
             if (createModal) {
                 createModal.addEventListener("click", (e) => {
                     if (e.target === createModal) closeModal();
-                });
-            }
-
-            // Form Submit (Create Hackathon)
-            if (hackathonForm) {
-                hackathonForm.addEventListener("submit", (e) => {
-                    e.preventDefault();
-
-                    const name = document.getElementById("modal-hack-name").value.trim();
-                    const category = document.getElementById("modal-hack-category").value;
-                    const startDate = document.getElementById("modal-hack-start").value;
-                    const deadline = document.getElementById("modal-hack-deadline").value;
-
-                    // Formats date nicely
-                    const formatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
-                    const startFormatted = new Date(startDate).toLocaleDateString("en-US", formatOptions);
-                    const deadlineFormatted = new Date(deadline).toLocaleDateString("en-US", formatOptions);
-
-                    // Add row to Active Hackathons
-                    const hackList = document.querySelector(".hackathon-list");
-                    if (hackList) {
-                        const newHackCard = document.createElement("div");
-                        newHackCard.className = "hackathon-row-card";
-                        newHackCard.innerHTML = `
-                            <div class="hack-meta">
-                                <h4 class="hack-name">${name}</h4>
-                                <div class="hack-details">
-                                    <span>📚 ${category}</span>
-                                    <span>📅 Starts: ${startFormatted}</span>
-                                    <span>⏰ Reg. Deadline: ${deadlineFormatted}</span>
-                                    <span>👥 0 Joined</span>
-                                </div>
-                            </div>
-                            <span class="status-badge upcoming">Upcoming</span>
-                            <div style="display: flex; gap: 8px;">
-                                <button class="btn-manage">Manage</button>
-                                <button class="btn-delete-hack" style="background: none; border: 1px solid #ef4444; color: #ef4444; border-radius: 20px; padding: 8px 18px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Delete</button>
-                            </div>
-                        `;
-                        hackList.prepend(newHackCard);
-
-                        // Attach manage button listener to the new element
-                        newHackCard.querySelector(".btn-manage").addEventListener("click", () => {
-                            showToast(`Managing ${name}... settings loaded.`, "info");
-                        });
-                    }
-
-                    showToast(`Hackathon "${name}" published successfully!`);
-                    closeModal();
-                    updateDashboardState();
                 });
             }
 
@@ -2007,13 +2003,12 @@
 
             // --- Delete Hackathon Listener ---
             document.addEventListener("click", (e) => {
-                if (e.target && e.target.classList.contains("btn-delete-hack")) {
-                    const card = e.target.closest(".hackathon-row-card");
+                const button = e.target && e.target.closest(".btn-delete-hack");
+                if (button) {
+                    const card = button.closest(".hackathon-row-card");
                     const name = card.querySelector(".hack-name").innerText;
-                    if (confirm(`Are you sure you want to permanently delete "${name}"?`)) {
-                        card.remove();
-                        showToast(`Hackathon "${name}" removed.`, "info");
-                        updateDashboardState();
+                    if (!confirm(`Are you sure you want to permanently delete "${name}"?`)) {
+                        e.preventDefault();
                     }
                 }
             });

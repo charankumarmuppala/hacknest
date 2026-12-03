@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ hackathon.title }} | HackNest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin:0; background:#0c0806; color:#fff; font-family:Poppins,sans-serif; }
+        .container { max-width:1000px; margin:auto; padding:48px 20px; }
+        .card { border:1px solid rgba(6,182,212,.25); border-radius:16px; padding:32px; background:#11100f; }
+        .back { color:#94a3b8; text-decoration:none; }
+        .score { display:inline-block; margin:16px 0; padding:8px 14px; border:1px solid #f97316; color:#f97316; border-radius:999px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:24px 0; }
+        .field { border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:14px; }
+        .field span { display:block; color:#94a3b8; font-size:12px; margin-bottom:4px; }
+        .button { display:inline-block; border:1px solid #f97316; background:#f97316; color:#fff; border-radius:8px; padding:12px 18px; font-weight:700; }
+        .button-outline { background:transparent; color:#10b981; border-color:#10b981; }
+        .error { color:#f87171; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <a class="back" href="{% url 'studenthome' %}">← Back to dashboard</a>
+        <article class="card" style="margin-top:20px;">
+            <h1>{{ hackathon.title }}</h1>
+            {% if recommendation %}
+            <div class="score">{{ recommendation.match_percentage|floatformat:0 }}% match</div>
+            <ul>
+                {% for reason in recommendation.reasons %}
+                <li>{{ reason }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <p>{{ hackathon.description|default:"No detailed description has been provided." }}</p>
+            <div class="grid">
+                <div class="field"><span>Category</span>{{ hackathon.category|default:"General" }}</div>
+                <div class="field"><span>Required skills</span>{{ hackathon.required_skills|default:"Not specified" }}</div>
+                <div class="field"><span>Difficulty</span>{{ hackathon.difficulty_level|default:"Not specified" }}</div>
+                <div class="field"><span>Eligibility</span>{{ hackathon.eligibility_criteria|default:"Open to eligible students" }}</div>
+                <div class="field"><span>Registration deadline</span>{{ hackathon.registration_deadline|date:"M d, Y H:i" }}</div>
+                <div class="field"><span>Event dates</span>{{ hackathon.start_date|date:"M d, Y" }} – {{ hackathon.end_date|date:"M d, Y" }}</div>
+                <div class="field"><span>Mode</span>{{ hackathon.mode }}</div>
+                <div class="field"><span>Location</span>{{ hackathon.location|default:"Not specified" }}</div>
+            </div>
+            {% if detail_error %}<p class="error">{{ detail_error }}</p>{% endif %}
+            {% if registered %}
+            <button class="button button-outline" disabled>REGISTERED ✓</button>
+            {% else %}
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="register_hackathon_event">
+                <button type="submit" class="button">REGISTER</button>
+            </form>
+            {% endif %}
+        </article>
+    </main>
+</body>
+</html>

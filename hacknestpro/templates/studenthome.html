@@ -985,13 +985,11 @@
         /* Horizontal Scroll Section */
         .horizontal-scroll-section {
             position: relative;
-            height: 200vh;
-            /* Scroll space */
             overflow: visible;
         }
 
         .pin-wrap-sticky {
-            position: sticky;
+            position: relative;
             top: 0;
             height: 560px;
             width: 100%;
@@ -1006,7 +1004,7 @@
         .pin-wrap {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             width: 100%;
             flex-shrink: 0;
             will-change: transform;
@@ -2438,6 +2436,15 @@
             background: transparent !important;
         }
 
+        .team-corner {
+            position: relative;
+            z-index: 1;
+            background: var(--agency-bg);
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+        }
+
         /* ── Profile Dropdown Card ── */
         .profile-dropdown-card {
             position: absolute;
@@ -2880,120 +2887,100 @@
                     <div class="pin-wrap-sticky">
                         <div class="pin-wrap">
                             <div class="cards-container">
-                                <!-- Card 1: AI Innovation Challenge -->
+                                {% for hackathon in available_hackathons %}
                                 <div class="hack-card">
-                                    <div class="hack-card-type">AI Innovation Challenge</div>
-                                    <div class="hack-card-label">Prize Pool</div>
-                                    <div class="hack-card-prize">₹30,000</div>
-                                    <div class="hack-card-prize-unit">INR</div>
-                                    <p class="hack-card-desc">Explore and build cutting-edge artificial intelligence
-                                        solutions for real-world problems.</p>
+                                    <div class="hack-card-type">{{ hackathon.title }}</div>
+                                    <div class="hack-card-label">Published Hackathon</div>
+                                    <div class="hack-card-prize">{{ hackathon.category|default:"General"|truncatechars:22 }}</div>
+                                    <div class="hack-card-prize-unit">{{ hackathon.difficulty_level|default:"Open" }}</div>
+                                    <p class="hack-card-desc">{{ hackathon.description|default:"Build, collaborate, and showcase your ideas." }}</p>
                                     <div class="hack-card-divider"></div>
                                     <ul class="hack-card-list">
-                                        <li><span>✓</span> July 25, 2026</li>
-                                        <li><span>✓</span> 1-4 Members per team</li>
-                                        <li><span>✓</span> Virtual / Online</li>
-                                        <li><span>✓</span> 150 Slots Available</li>
+                                        <li><span>✓</span> {{ hackathon.start_date|date:"M d, Y" }}</li>
+                                        <li><span>✓</span> Deadline: {{ hackathon.registration_deadline|date:"M d, Y" }}</li>
+                                        <li><span>✓</span> {{ hackathon.mode }}{% if hackathon.location %} · {{ hackathon.location }}{% endif %}</li>
                                     </ul>
-                                    {% if not user.is_authenticated %}
-                                        <a href="{% url 'signup' %}" class="btn-agency-primary scramble-trigger"
-                                            style="width: 100%; margin-top: auto; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center;"><span class="scramble-text">REGISTER NOW</span></a>
-                                    {% elif "AI Innovation Challenge" in registered_hackathons %}
-                                        <button class="btn-agency-primary scramble-trigger" disabled
-                                            style="width: 100%; margin-top: auto; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05); cursor: default;"><span class="scramble-text">REGISTERED ✓</span></button>
+                                    {% if hackathon.title in registered_hackathons %}
+                                        <button class="btn-agency-primary" disabled style="width:100%;margin-top:auto;border-color:#10b981;color:#10b981;background:rgba(16,185,129,.05);cursor:default;"><span>REGISTERED ✓</span></button>
                                     {% else %}
-                                        <form method="POST" style="width: 100%; margin-top: auto; display: flex;">
+                                        <form method="POST" style="width:100%;margin-top:auto;display:flex;">
                                             {% csrf_token %}
-                                            <input type="hidden" name="action" value="register_hackathon">
-                                            <input type="hidden" name="hackathon" value="AI Innovation Challenge">
-                                            <button type="submit" class="btn-agency-primary scramble-trigger"
-                                                style="width: 100%;"><span class="scramble-text">REGISTER NOW</span></button>
+                                            <input type="hidden" name="action" value="register_hackathon_event">
+                                            <input type="hidden" name="hackathon_id" value="{{ hackathon.id }}">
+                                            <button type="submit" class="btn-agency-primary" style="width:100%;"><span>REGISTER NOW</span></button>
                                         </form>
                                     {% endif %}
                                 </div>
-
-                                <!-- Card 2: Code Sprint 3.0 -->
-                                <div class="hack-card">
-                                    <div class="hack-card-type">Code Sprint 3.0</div>
-                                    <div class="hack-card-label">Prize Pool</div>
-                                    <div class="hack-card-prize">₹50,000</div>
-                                    <div class="hack-card-prize-unit">INR</div>
-                                    <p class="hack-card-desc">Build fast, scalable, and responsive web applications in a
-                                        competitive team environment.</p>
-                                    <div class="hack-card-divider"></div>
-                                    <ul class="hack-card-list">
-                                        <li><span>✓</span> July 28, 2026</li>
-                                        <li><span>✓</span> 1-3 Members per team</li>
-                                        <li><span>✓</span> Campus Lab 4</li>
-                                        <li><span>✓</span> 120 Slots Available</li>
-                                        <li><span>✓</span> Mentorship sessions included</li>
-                                    </ul>
-                                    {% if not user.is_authenticated %}
-                                        <a href="{% url 'signup' %}" class="btn-agency-primary scramble-trigger"
-                                            style="width: 100%; margin-top: auto; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center;"><span class="scramble-text">REGISTER NOW</span></a>
-                                    {% elif "Code Sprint 3.0" in registered_hackathons %}
-                                        <button class="btn-agency-primary scramble-trigger" disabled
-                                            style="width: 100%; margin-top: auto; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05); cursor: default;"><span class="scramble-text">REGISTERED ✓</span></button>
-                                    {% else %}
-                                        <form method="POST" style="width: 100%; margin-top: auto; display: flex;">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="action" value="register_hackathon">
-                                            <input type="hidden" name="hackathon" value="Code Sprint 3.0">
-                                            <button type="submit" class="btn-agency-primary scramble-trigger"
-                                                style="width: 100%;"><span class="scramble-text">REGISTER NOW</span></button>
-                                        </form>
-                                    {% endif %}
-                                </div>
-
-                                <!-- Card 3: BlockHack Summit -->
-                                <div class="hack-card">
-                                    <div class="hack-card-type">BlockHack Summit</div>
-                                    <div class="hack-card-label" style="font-size:13px;color:#6b6b6b;">Grand Prize</div>
-                                    <div class="hack-card-prize" style="font-size:30px;line-height:1.1;">
-                                        Let's<br>Discuss</div>
-                                    <div class="hack-card-prize-unit"></div>
-                                    <p class="hack-card-desc">Deconstruct and develop next-generation decentralized apps
-                                        for enterprises and communities.</p>
-                                    <div class="hack-card-divider"></div>
-                                    <ul class="hack-card-list">
-                                        <li><span>✓</span> Aug 02, 2026</li>
-                                        <li><span>✓</span> 1-4 Members per team</li>
-                                        <li><span>✓</span> Main Seminar Hall</li>
-                                        <li><span>✓</span> Priority & ongoing support</li>
-                                    </ul>
-                                    {% if not user.is_authenticated %}
-                                        <a href="{% url 'signup' %}" class="btn-agency-primary scramble-trigger"
-                                            style="width: 100%; margin-top: auto; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center;"><span class="scramble-text">REGISTER NOW</span></a>
-                                    {% elif "BlockHack Summit" in registered_hackathons %}
-                                        <button class="btn-agency-primary scramble-trigger" disabled
-                                            style="width: 100%; margin-top: auto; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05); cursor: default;"><span class="scramble-text">REGISTERED ✓</span></button>
-                                    {% else %}
-                                        <form method="POST" style="width: 100%; margin-top: auto; display: flex;">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="action" value="register_hackathon">
-                                            <input type="hidden" name="hackathon" value="BlockHack Summit">
-                                            <button type="submit" class="btn-agency-primary scramble-trigger"
-                                                style="width: 100%;"><span class="scramble-text">REGISTER NOW</span></button>
-                                        </form>
-                                    {% endif %}
-                                </div>
+                                {% empty %}
+                                <p style="color: var(--agency-text-muted);">No published hackathons are available right now.</p>
+                                {% endfor %}
                             </div>
                         </div>
                     </div>
                 </section>
 
+                {% if recommendations or recommendation_message %}
+                <section style="margin: 30px 0 20px;">
+                    <div class="section-header reveal reveal-fade-up" style="margin-bottom: 24px; text-align: center;">
+                        <h2>AI RECOMMENDED<br><span>HACKATHONS</span></h2>
+                    </div>
+                    {% if recommendation_message %}
+                    <div style="border:1px solid var(--agency-border); border-radius:12px; padding:16px; margin-bottom:18px; text-align:center;">
+                        {{ recommendation_message }} <a href="{% url 'profile' %}" style="color:var(--agency-accent);">Update profile</a>
+                    </div>
+                    {% endif %}
+                    {% if recommendations %}
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px;">
+                        {% for item in recommendations %}
+                        <article class="hack-card" style="min-height:420px;">
+                            <div class="hack-card-type">{{ item.hackathon.title }}</div>
+                            <div class="hack-card-label">Match Score</div>
+                            <div class="hack-card-prize">{{ item.match_percentage|floatformat:0 }}%</div>
+                            <p class="hack-card-desc">{{ item.hackathon.description|default:"A suitable HackNest hackathon." }}</p>
+                            <div class="hack-card-divider"></div>
+                            <ul class="hack-card-list">
+                                <li><span>✓</span> {{ item.hackathon.category|default:"General" }}</li>
+                                <li><span>✓</span> Deadline: {{ item.hackathon.registration_deadline|date:"M d, Y" }}</li>
+                                <li><span>✓</span> {{ item.hackathon.mode }}{% if item.hackathon.location %} · {{ item.hackathon.location }}{% endif %}</li>
+                                {% for reason in item.reasons|slice:":2" %}
+                                <li><span>✓</span> {{ reason }}</li>
+                                {% endfor %}
+                            </ul>
+                            <div style="display:flex; gap:10px; width:100%; margin-top:auto;">
+                                <a href="{% url 'hackathon_detail' item.hackathon.id %}" class="btn-agency-primary" style="flex:1;text-decoration:none;text-align:center;justify-content:center;">VIEW DETAILS</a>
+                                <form method="POST" style="flex:1;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="register_hackathon_event">
+                                    <input type="hidden" name="hackathon_id" value="{{ item.hackathon.id }}">
+                                    <button type="submit" class="btn-agency-primary" style="width:100%;height:100%;justify-content:center;">REGISTER</button>
+                                </form>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </section>
+                {% endif %}
+
                 <!-- Team Corner Section -->
                 <section class="team-corner" id="teams" style="padding: 100px 0; border-top: 1px solid var(--agency-border); border-bottom: 1px solid var(--agency-border);">
-                    <div class="section-header reveal reveal-fade-up" style="margin-bottom: 60px; text-align: center;">
+                    <div class="section-header" style="margin-bottom: 60px; text-align: center;">
                         <h2>TEAM<br><span>CORNER</span></h2>
                         <p style="color: var(--agency-text-muted); font-size: 15px; max-width: 600px; margin: 15px auto 0 auto; line-height: 1.6;">
                             Create your own crew or input an invitation code to join a team and build something incredible together.
                         </p>
                     </div>
 
-
-
-                    <div class="container reveal reveal-fade-up" style="max-width: 900px; margin: 0 auto;">
+                    <div class="container" style="max-width: 900px; margin: 0 auto;">
+                        {% if error %}
+                        <div role="alert" style="margin-bottom: 20px; padding: 14px 18px; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; color: #fca5a5; background: rgba(239, 68, 68, 0.08);">{{ error }}</div>
+                        {% endif %}
+                        {% if success %}
+                        <div role="status" style="margin-bottom: 20px; padding: 14px 18px; border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 10px; color: #6ee7b7; background: rgba(16, 185, 129, 0.08);">{{ success }}</div>
+                        {% endif %}
+                        {% for message in messages %}
+                        <div role="status" style="margin-bottom: 20px; padding: 14px 18px; border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 10px; color: #6ee7b7; background: rgba(16, 185, 129, 0.08);">{{ message }}</div>
+                        {% endfor %}
                         {% if user.is_authenticated %}
                             {% if teams %}
                                 <div style="display: flex; flex-direction: column; gap: 30px;">
@@ -3001,15 +2988,20 @@
                                         <div class="team-card" style="background: #110c0a; border: 1px solid var(--agency-border); border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 20px; transition: all 0.3s ease;">
                                             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
                                                 <div>
-                                                    <span style="font-family: var(--agency-font-mono); font-size: 11px; text-transform: uppercase; color: var(--agency-accent); letter-spacing: 1px;">Joined Team</span>
+                                                    <span style="font-family: var(--agency-font-mono); font-size: 11px; text-transform: uppercase; color: var(--agency-accent); letter-spacing: 1px;">Team</span>
                                                     <h3 style="font-size: 28px; font-weight: 700; color: #ffffff; margin-top: 5px;">{{ team.name }}</h3>
                                                     <p style="color: var(--agency-text-muted); font-size: 14px; margin-top: 2px;">Hackathon: <strong>{{ team.hackathon }}</strong></p>
+                                                    <p style="color: var(--agency-text-muted); font-size: 12px; margin-top: 6px;">Leader: <strong style="color: #ffffff;">{{ team.creator.get_full_name|default:team.creator.username }}</strong></p>
+                                                    <p style="color: var(--agency-text-muted); font-size: 12px; margin-top: 4px;">Created {{ team.created_at|date:"M d, Y" }}</p>
+                                                    <p style="color: var(--agency-text-muted); font-size: 12px; margin-top: 4px;">Team Size: <strong style="color: #ffffff;">{{ team.max_members }}</strong></p>
+                                                    <p style="color: var(--agency-text-muted); font-size: 12px; margin-top: 4px;">Members: <strong style="color: #ffffff;">{{ team.member_count }}/{{ team.max_members }}</strong> · {% if team.is_full %}<strong style="color: #fca5a5;">Team Full</strong>{% else %}{{ team.open_slots|length }} Open Slot{{ team.open_slots|length|pluralize }}{% endif %}</p>
                                                 </div>
                                                 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
-                                                    <span style="font-size: 12px; color: var(--agency-text-muted);">Invite Code</span>
+                                                    <span style="font-size: 12px; color: #ffffff; font-weight: 700;">Invite Members</span>
+                                                    <span style="font-size: 11px; color: var(--agency-text-muted);">Share this code with registered teammates</span>
                                                     <div style="display: flex; align-items: center; gap: 10px; background: #1a1310; border: 1px solid rgba(255, 87, 34, 0.2); padding: 8px 16px; border-radius: 8px;">
                                                         <span id="code-{{ team.id }}" style="font-family: var(--agency-font-mono); font-size: 16px; font-weight: 700; color: #ffffff; letter-spacing: 1px;">{{ team.code }}</span>
-                                                        <button type="button" onclick="copyInviteCode('{{ team.code }}')" class="scramble-trigger" style="background: none; border: none; color: var(--agency-accent); cursor: pointer; display: flex; align-items: center; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 0;" aria-label="Copy Code">
+                                                        <button type="button" onclick="copyInviteCode('{{ team.code }}', this)" class="scramble-trigger" style="background: none; border: none; color: var(--agency-accent); cursor: pointer; display: flex; align-items: center; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 0;" aria-label="Copy Code">
                                                             <span class="scramble-text">Copy</span>
                                                         </button>
                                                     </div>
@@ -3019,45 +3011,106 @@
                                             <div style="height: 1px; background: var(--agency-border);"></div>
 
                                             <div>
-                                                <h4 style="font-size: 14px; font-weight: 600; color: #ffffff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px;">Members ({{ team.members.count }}/4)</h4>
-                                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                                                <details>
+                                                    <summary style="cursor: pointer; color: var(--agency-accent); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px;">View Team Members <span style="color: #ffffff; margin-left: 8px;">Members ({{ team.member_count }}/{{ team.max_members }})</span></summary>
+                                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 15px; margin-top: 15px;">
                                                     {% for member in team.members.all %}
-                                                        <div style="display: flex; align-items: center; justify-content: space-between; background: #16100e; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255, 87, 34, 0.04);">
-                                                            <div style="display: flex; align-items: center; gap: 12px; overflow: hidden; flex-grow: 1;">
-                                                                <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ff5722, #e64a19); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #ffffff; text-transform: uppercase; flex-shrink: 0;">
-                                                                    {% if member.profile.profile_photo %}
-                                                                        <img src="{{ member.profile.profile_photo.url }}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-                                                                    {% else %}
-                                                                        {{ member.email.0|default:member.username.0 }}
-                                                                    {% endif %}
+                                                        <article style="display: flex; flex-direction: column; gap: 12px; background: #16100e; padding: 16px; border-radius: 12px; border: 1px solid rgba(255, 87, 34, 0.12); min-width: 0;">
+                                                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                                                                <div style="display: flex; align-items: center; gap: 12px; overflow: hidden; flex-grow: 1;">
+                                                                    <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #ff5722, #e64a19); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #ffffff; text-transform: uppercase; flex-shrink: 0; overflow: hidden;">
+                                                                        {% if member.profile.profile_photo %}
+                                                                            <img src="{{ member.profile.profile_photo.url }}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                                                                        {% else %}
+                                                                            {{ member.email.0|default:member.username.0 }}
+                                                                        {% endif %}
+                                                                    </div>
+                                                                    <div style="display: flex; flex-direction: column; overflow: hidden;">
+                                                                        <span style="font-size: 14px; font-weight: 600; color: #ffffff; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">{{ member.get_full_name|default:member.username }}</span>
+                                                                        <span style="font-size: 11px; color: var(--agency-text-muted);">{% if member == team.creator %}Team Leader{% else %}Member{% endif %}</span>
+                                                                    </div>
                                                                 </div>
-                                                                <div style="display: flex; flex-direction: column; overflow: hidden;">
-                                                                    <span style="font-size: 14px; font-weight: 600; color: #ffffff; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
-                                                                        {% if member.first_name %}{{ member.first_name }} {{ member.last_name }}{% else %}{{ member.username }}{% endif %}
-                                                                    </span>
-                                                                    <span style="font-size: 11px; color: var(--agency-text-muted);">
-                                                                        {% if member == team.creator %}Creator{% else %}Member{% endif %}
-                                                                    </span>
-                                                                </div>
+                                                                {% if user == team.creator and member != team.creator %}
+                                                                    <form method="POST" style="margin: 0; flex-shrink: 0;" onsubmit="return confirm('Are you sure you want to remove this member from the team?');">
+                                                                        {% csrf_token %}
+                                                                        <input type="hidden" name="action" value="remove_member">
+                                                                        <input type="hidden" name="team_id" value="{{ team.id }}">
+                                                                        <input type="hidden" name="member_id" value="{{ member.id }}">
+                                                                        <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; opacity: 0.8; transition: opacity 0.2s;" title="Remove from Team" aria-label="Remove member">
+                                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                                            </svg>
+                                                                        </button>
+                                                                    </form>
+                                                                {% endif %}
                                                             </div>
-                                                            {% if user == team.creator and member != team.creator %}
-                                                                <form method="POST" style="margin: 0; flex-shrink: 0;" onsubmit="return confirm('Are you sure you want to remove {{ member.email }} from the team?');">
+                                                            <details style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px;">
+                                                                <summary style="cursor: pointer; color: var(--agency-accent); font-size: 11px;">Member details</summary>
+                                                                <div style="display: grid; gap: 6px; margin-top: 10px; color: var(--agency-text-muted); font-size: 12px; overflow-wrap: anywhere;">
+                                                                    {% if member.profile.age %}<div><strong style="color: #ffffff;">Age:</strong> {{ member.profile.age }}</div>{% endif %}
+                                                                    {% if member.profile.college %}<div><strong style="color: #ffffff;">University / College:</strong> {{ member.profile.college }}</div>{% endif %}
+                                                                    {% if member.profile.department %}<div><strong style="color: #ffffff;">Department:</strong> {{ member.profile.department }}</div>{% endif %}
+                                                                    {% if member.profile.year_of_study %}<div><strong style="color: #ffffff;">Year of study:</strong> {{ member.profile.year_of_study }}</div>{% endif %}
+                                                                    {% if member.profile.phone_number %}<div><strong style="color: #ffffff;">Phone:</strong> {{ member.profile.phone_number }}</div>{% endif %}
+                                                                    {% if member.email %}<div><strong style="color: #ffffff;">Email:</strong> {{ member.email }}</div>{% endif %}
+                                                                    {% if member.profile.skills %}<div><strong style="color: #ffffff;">Skills:</strong> {{ member.profile.skills }}</div>{% endif %}
+                                                                </div>
+                                                            </details>
+                                                        </article>
+                                                    {% empty %}
+                                                        <p style="color: var(--agency-text-muted);">No team members are listed yet.</p>
+                                                    {% endfor %}
+                                                    {% for slot in team.open_slots %}
+                                                        <article style="display: flex; align-items: center; justify-content: center; min-height: 80px; background: rgba(255,255,255,0.02); padding: 16px; border-radius: 12px; border: 1px dashed rgba(255, 87, 34, 0.25); color: var(--agency-text-muted); font-size: 13px;">Open Slot</article>
+                                                    {% endfor %}
+                                                    </div>
+                                                </details>
+                                            </div>
+
+                                            {% if user == team.creator %}
+                                                <div style="background: #16100e; border: 1px solid rgba(255, 87, 34, 0.18); border-radius: 12px; padding: 18px;">
+                                                    <h4 style="font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Pending Join Requests</h4>
+                                                    {% for join_request in team.pending_join_requests %}
+                                                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.06);">
+                                                            <div>
+                                                                <strong style="color: #ffffff;">{{ join_request.request_user.get_full_name|default:join_request.request_user.username }}</strong>
+                                                                <p style="color: var(--agency-text-muted); font-size: 12px; margin-top: 3px;">{{ join_request.created_at|timesince }} ago</p>
+                                                                <details style="margin-top: 8px;">
+                                                                    <summary style="cursor: pointer; color: var(--agency-accent); font-size: 11px;">Applicant details</summary>
+                                                                    <div style="display: grid; gap: 5px; margin-top: 8px; color: var(--agency-text-muted); font-size: 12px;">
+                                                                        {% if join_request.request_user.profile.age %}<div>Age: {{ join_request.request_user.profile.age }}</div>{% endif %}
+                                                                        {% if join_request.request_user.profile.college %}<div>University / College: {{ join_request.request_user.profile.college }}</div>{% endif %}
+                                                                        {% if join_request.request_user.profile.phone_number %}<div>Phone: {{ join_request.request_user.profile.phone_number }}</div>{% endif %}
+                                                                        {% if join_request.request_user.email %}<div>Email: {{ join_request.request_user.email }}</div>{% endif %}
+                                                                        {% if join_request.request_user.profile.department %}<div>Department: {{ join_request.request_user.profile.department }}</div>{% endif %}
+                                                                        {% if join_request.request_user.profile.year_of_study %}<div>Year of study: {{ join_request.request_user.profile.year_of_study }}</div>{% endif %}
+                                                                        {% if join_request.request_user.profile.skills %}<div>Skills: {{ join_request.request_user.profile.skills }}</div>{% endif %}
+                                                                    </div>
+                                                                </details>
+                                                            </div>
+                                                            <div style="display: flex; gap: 8px;">
+                                                                <form method="POST" style="margin: 0;">
                                                                     {% csrf_token %}
-                                                                    <input type="hidden" name="action" value="remove_member">
-                                                                    <input type="hidden" name="team_id" value="{{ team.id }}">
-                                                                    <input type="hidden" name="member_id" value="{{ member.id }}">
-                                                                    <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; opacity: 0.8; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'" title="Remove from Team">
-                                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                                                                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                                                                        </svg>
-                                                                    </button>
+                                                                    <input type="hidden" name="action" value="respond_request">
+                                                                    <input type="hidden" name="notification_id" value="{{ join_request.id }}">
+                                                                    <input type="hidden" name="response" value="accept">
+                                                                    <button type="submit" class="btn-agency-primary" style="padding: 8px 14px;">Accept</button>
                                                                 </form>
-                                                            {% endif %}
+                                                                <form method="POST" style="margin: 0;">
+                                                                    {% csrf_token %}
+                                                                    <input type="hidden" name="action" value="respond_request">
+                                                                    <input type="hidden" name="notification_id" value="{{ join_request.id }}">
+                                                                    <input type="hidden" name="response" value="reject">
+                                                                    <button type="submit" class="btn-agency-secondary" style="padding: 8px 14px;">Reject</button>
+                                                                </form>
+                                                            </div>
                                                         </div>
+                                                    {% empty %}
+                                                        <p style="color: var(--agency-text-muted); font-size: 13px;">No pending requests.</p>
                                                     {% endfor %}
                                                 </div>
-                                            </div>
+                                            {% endif %}
 
                                             <div style="height: 1px; background: var(--agency-border); margin-top: 10px;"></div>
 
@@ -3085,10 +3138,17 @@
                                         </div>
                                     {% endfor %}
                                 </div>
-                            {% else %}
-                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; align-items: start;">
+                            {% endif %}
+                                <div id="team-workflow-options"
+                                    data-open-panel="{{ team_workflow_open }}"
+                                    data-create-step="{{ team_creation_step }}"
+                                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; margin-top: 30px;">
+                                    <button type="button" id="open-create-team" class="btn-agency-primary" aria-expanded="false" aria-controls="create-team-panel" style="justify-content: center; padding: 18px; font-size: 15px;">Create Team</button>
+                                    <button type="button" id="open-join-team" class="btn-agency-secondary" aria-expanded="false" aria-controls="join-team-panel" style="justify-content: center; padding: 18px; font-size: 15px;">Join Team</button>
+                                </div>
+                                <div id="team-action-panels" style="display: none; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 24px;">
                                     <!-- Create Team Form Card -->
-                                    <div class="team-action-card" style="background: #110c0a; border: 1px solid var(--agency-border); border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 24px;">
+                                    <div class="team-action-card" id="create-team-panel" style="display: none; background: #110c0a; border: 1px solid var(--agency-border); border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); flex-direction: column; gap: 24px;">
                                         <div style="display: flex; align-items: center; gap: 15px;">
                                             <div style="background: rgba(255, 87, 34, 0.1); border: 1px solid rgba(255, 87, 34, 0.2); padding: 12px; border-radius: 12px; color: var(--agency-accent);">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -3098,28 +3158,80 @@
                                                 <p style="color: var(--agency-text-muted); font-size: 13px; margin-top: 2px;">Start a new team and invite your friends.</p>
                                             </div>
                                         </div>
-                                        <form method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+                                        <form id="team-create-form" action="{% url 'studenthome' %}#teams" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
                                             {% csrf_token %}
                                             <input type="hidden" name="action" value="create_team">
-                                            <div style="display: flex; flex-direction: column; gap: 8px;">
-                                                <label for="team_name" style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--agency-text-muted); letter-spacing: 0.5px;">Team Name</label>
-                                                <input type="text" id="team_name" name="team_name" placeholder="Enter team name..." required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 14px; color: #ffffff; outline: none; font-size: 14px; font-family: inherit; transition: border-color 0.2s ease;">
+                                            <div id="team-create-step-1" style="display: flex; flex-direction: column; gap: 20px;">
+                                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                                    <label for="team_name" style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--agency-text-muted); letter-spacing: 0.5px;">Team Name</label>
+                                                    <input type="text" id="team_name" name="team_name" maxlength="100" placeholder="Enter team name..." required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 14px; color: #ffffff; outline: none; font-size: 14px; font-family: inherit; transition: border-color 0.2s ease;">
+                                                </div>
+                                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                                    <label for="hackathon" style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--agency-text-muted); letter-spacing: 0.5px;">Select Hackathon</label>
+                                                    <select id="hackathon" name="hackathon" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 14px; color: #ffffff; outline: none; font-size: 14px; font-family: inherit; transition: border-color 0.2s ease;">
+                                                        <option value="" disabled {% if not team_form_values.hackathon %}selected{% endif %}>Select a registered hackathon...</option>
+                                                        {% for hackathon in team_hackathons %}
+                                                        <option value="{{ hackathon.id }}">{{ hackathon.title }}</option>
+                                                        {% empty %}
+                                                        <option value="" disabled>No eligible registered hackathons</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <button type="button" id="continue-team-creation" class="btn-agency-primary scramble-trigger" style="width: 100%; padding: 15px;"><span class="scramble-text">Continue</span></button>
                                             </div>
+                                            <div id="team-create-step-2" style="display: none; flex-direction: column; gap: 20px;">
                                             <div style="display: flex; flex-direction: column; gap: 8px;">
-                                                <label for="hackathon" style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--agency-text-muted); letter-spacing: 0.5px;">Select Hackathon</label>
-                                                <select id="hackathon" name="hackathon" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 14px; color: #ffffff; outline: none; font-size: 14px; font-family: inherit; transition: border-color 0.2s ease;">
-                                                    <option value="" disabled selected>Select a hackathon...</option>
-                                                    <option value="AI Innovation Challenge">AI Innovation Challenge</option>
-                                                    <option value="Code Sprint 3.0">Code Sprint 3.0</option>
-                                                    <option value="BlockHack Summit">BlockHack Summit</option>
+                                                <label for="team_size" style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--agency-text-muted); letter-spacing: 0.5px;">Select Team Size</label>
+                                                <select id="team_size" name="team_size" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 14px; color: #ffffff; outline: none; font-size: 14px; font-family: inherit;">
+                                                    <option value="1" selected>1 Member</option>
+                                                    <option value="2">2 Members</option>
+                                                    <option value="3">3 Members</option>
+                                                    <option value="4">4 Members</option>
                                                 </select>
                                             </div>
-                                            <button type="submit" class="btn-agency-primary scramble-trigger" style="width: 100%; margin-top: 10px; padding: 15px;"><span class="scramble-text">Create Team</span></button>
+                                            <div style="border: 1px solid rgba(255, 87, 34, 0.2); border-radius: 12px; padding: 18px; background: rgba(255, 87, 34, 0.03);">
+                                                <h4 style="color: #ffffff; margin-bottom: 14px;">Member 1 — Team Leader</h4>
+                                                <p style="color: var(--agency-text-muted); font-size: 12px; margin-bottom: 14px;">Your profile details are prefilled. You can update them here.</p>
+                                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px;">
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">Full Name
+                                                        <input name="member_1_full_name" value="{{ user.get_full_name }}" maxlength="300" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">Age
+                                                        <input name="member_1_age" type="number" min="1" max="120" value="{{ profile.age|default_if_none:'' }}" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">University / College
+                                                        <input name="member_1_college" value="{{ profile.college }}" maxlength="255" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">Phone Number
+                                                        <input name="member_1_phone_number" type="tel" value="{{ profile.phone_number }}" maxlength="32" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">Email
+                                                        <input name="member_1_email" type="email" value="{{ user.email }}" readonly required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">Department
+                                                        <input name="member_1_department" value="{{ profile.department }}" maxlength="255" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">Year of Study
+                                                        <input name="member_1_year_of_study" value="{{ profile.year_of_study }}" maxlength="50" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                    <label style="display: grid; gap: 6px; color: var(--agency-text-muted); font-size: 12px;">Skills
+                                                        <input name="member_1_skills" value="{{ profile.skills }}" maxlength="2000" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 11px; color: #ffffff;">
+                                                    </label>
+                                                </div>
+                                            </div>
+                                                <div id="additional-team-members" style="display: flex; flex-direction: column; gap: 14px;"></div>
+                                                <p style="color: var(--agency-text-muted); font-size: 12px;">Leave an additional member form empty to keep that team slot open. Additional member details must match their saved HackNest profile.</p>
+                                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px;">
+                                                    <button type="button" id="back-team-creation" class="btn-agency-secondary" style="padding: 15px;">Back</button>
+                                                    <button type="submit" class="btn-agency-primary scramble-trigger" style="padding: 15px;"><span class="scramble-text">Create Team</span></button>
+                                                </div>
+                                            </div>
                                         </form>
+                                        {{ team_form_values|json_script:"team-form-values" }}
                                     </div>
 
                                     <!-- Join Team Form Card -->
-                                    <div class="team-action-card" style="background: #110c0a; border: 1px solid var(--agency-border); border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 24px;">
+                                    <div class="team-action-card" id="join-team-panel" style="display: none; background: #110c0a; border: 1px solid var(--agency-border); border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); flex-direction: column; gap: 24px;">
                                         <div style="display: flex; align-items: center; gap: 15px;">
                                             <div style="background: rgba(255, 87, 34, 0.1); border: 1px solid rgba(255, 87, 34, 0.2); padding: 12px; border-radius: 12px; color: var(--agency-accent);">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
@@ -3129,18 +3241,19 @@
                                                 <p style="color: var(--agency-text-muted); font-size: 13px; margin-top: 2px;">Enter an invite code to join an existing crew.</p>
                                             </div>
                                         </div>
-                                        <form method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+                                        <form id="team-join-form" method="POST" data-preview-url="{% url 'team_preview' %}" style="display: flex; flex-direction: column; gap: 20px;">
                                             {% csrf_token %}
                                             <input type="hidden" name="action" value="join_team">
                                             <div style="display: flex; flex-direction: column; gap: 8px;">
                                                 <label for="team_code" style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--agency-text-muted); letter-spacing: 0.5px;">Invite Code</label>
-                                                <input type="text" id="team_code" name="team_code" placeholder="e.g. A1B2C3" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 14px; color: #ffffff; outline: none; font-size: 14px; font-family: inherit; transition: border-color 0.2s ease; text-transform: uppercase; font-family: var(--agency-font-mono); letter-spacing: 2px;">
+                                                <input type="text" id="team_code" name="team_code" value="{{ team_code_input }}" maxlength="6" pattern="[A-Za-z0-9]{6}" placeholder="e.g. A1B2C3" required style="background: #1a1310; border: 1px solid var(--agency-border); border-radius: 8px; padding: 14px; color: #ffffff; outline: none; font-size: 14px; font-family: inherit; transition: border-color 0.2s ease; text-transform: uppercase; font-family: var(--agency-font-mono); letter-spacing: 2px;">
                                             </div>
-                                            <button type="submit" class="btn-agency-primary scramble-trigger" style="width: 100%; margin-top: 54px; padding: 15px;"><span class="scramble-text">Join Team</span></button>
+                                            <button type="button" id="team-preview-button" class="btn-agency-secondary" style="padding: 12px;">Preview Team</button>
+                                            <div id="team-preview-result" aria-live="polite" style="min-height: 20px; color: var(--agency-text-muted); font-size: 13px;"></div>
+                                            <button type="submit" class="btn-agency-primary scramble-trigger" style="width: 100%; margin-top: 10px; padding: 15px;"><span class="scramble-text">Send Join Request</span></button>
                                         </form>
                                     </div>
                                 </div>
-                            {% endif %}
                         {% else %}
                             <div style="background: #110c0a; border: 1px solid var(--agency-border); border-radius: 20px; padding: 50px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; overflow: hidden; backdrop-filter: blur(5px);">
                                 <div style="font-size: 60px; margin-bottom: 20px; color: var(--agency-accent); opacity: 0.85;">🔒</div>
@@ -3326,29 +3439,27 @@
 
             /* ── GSAP Horizontal Scroll Pinning ── */
             const pinSection = document.querySelector(".horizontal-scroll-section");
+            const pinViewport = document.querySelector(".pin-wrap-sticky");
             const pinWrap = document.querySelector(".pin-wrap");
             const cardsContainer = document.querySelector(".cards-container");
 
-            if (pinSection && pinWrap && cardsContainer) {
-                const stickyWidth = document.querySelector(".pin-wrap-sticky").offsetWidth;
-                const containerWidth = cardsContainer.scrollWidth;
+            if (pinSection && pinViewport && pinWrap && cardsContainer) {
+                const getScrollAmount = () => Math.max(
+                    0,
+                    cardsContainer.scrollWidth - pinViewport.clientWidth
+                );
 
-                // Since cards start centered, scroll from center to the left
-                let centerOffset = (containerWidth - stickyWidth) / 2;
-                if (centerOffset < 0) centerOffset = 0;
-
-                // Add scroll headroom to show the last card completely
-                const scrollAmount = centerOffset + 250;
-
+                gsap.set(pinWrap, { x: 0 });
                 gsap.to(pinWrap, {
-                    x: -scrollAmount,
+                    x: () => -getScrollAmount(),
                     ease: "none",
                     scrollTrigger: {
-                        trigger: ".pin-wrap-sticky",
+                        trigger: pinViewport,
                         start: "center center",
-                        end: () => "+=" + (scrollAmount * 2),
+                        end: () => "+=" + Math.max(getScrollAmount(), 1),
                         pin: true,
-                        scrub: 1.2,
+                        pinSpacing: true,
+                        scrub: true,
                         invalidateOnRefresh: true
                     }
                 });
@@ -3483,19 +3594,238 @@
         });
 
         // Copy Invite Code Helper function
-        function copyInviteCode(code) {
-            navigator.clipboard.writeText(code).then(() => {
-                const btn = event.currentTarget;
-                const txt = btn.querySelector('.scramble-text');
-                const orig = txt.innerText;
-                txt.innerText = 'Copied!';
+        async function copyInviteCode(code, button) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(code);
+                } else {
+                    const copyInput = document.createElement('textarea');
+                    copyInput.value = code;
+                    copyInput.style.position = 'fixed';
+                    copyInput.style.opacity = '0';
+                    document.body.appendChild(copyInput);
+                    copyInput.select();
+                    const copied = document.execCommand('copy');
+                    copyInput.remove();
+                    if (!copied) throw new Error('Clipboard access is unavailable.');
+                }
+
+                const text = button.querySelector('.scramble-text');
+                const originalText = text.innerText;
+                text.innerText = 'Copied!';
                 setTimeout(() => {
-                    txt.innerText = orig;
+                    text.innerText = originalText;
                 }, 2000);
-            }).catch(err => {
-                console.error('Could not copy code:', err);
-            });
+            } catch (error) {
+                console.error('Could not copy code:', error);
+            }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const options = document.getElementById('team-workflow-options');
+            const panels = document.getElementById('team-action-panels');
+            const createPanel = document.getElementById('create-team-panel');
+            const joinPanel = document.getElementById('join-team-panel');
+            const createButton = document.getElementById('open-create-team');
+            const joinButton = document.getElementById('open-join-team');
+            const stepOne = document.getElementById('team-create-step-1');
+            const stepTwo = document.getElementById('team-create-step-2');
+            const teamName = document.getElementById('team_name');
+            const hackathon = document.getElementById('hackathon');
+            const continueButton = document.getElementById('continue-team-creation');
+            const backButton = document.getElementById('back-team-creation');
+            if (!options || !panels || !createPanel || !joinPanel) return;
+
+            function openPanel(panelName, step) {
+                panels.style.display = 'grid';
+                createPanel.style.display = panelName === 'create' ? 'flex' : 'none';
+                joinPanel.style.display = panelName === 'join' ? 'flex' : 'none';
+                createButton.setAttribute('aria-expanded', panelName === 'create' ? 'true' : 'false');
+                joinButton.setAttribute('aria-expanded', panelName === 'join' ? 'true' : 'false');
+                if (panelName === 'create' && stepOne && stepTwo) {
+                    stepOne.style.display = step === 2 ? 'none' : 'flex';
+                    stepTwo.style.display = step === 2 ? 'flex' : 'none';
+                }
+            }
+
+            createButton.addEventListener('click', () => openPanel('create', 1));
+            joinButton.addEventListener('click', () => openPanel('join', 1));
+            if (continueButton) {
+                continueButton.addEventListener('click', () => {
+                    if (!teamName.reportValidity() || !hackathon.reportValidity()) return;
+                    openPanel('create', 2);
+                    stepTwo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
+            if (backButton) {
+                backButton.addEventListener('click', () => {
+                    openPanel('create', 1);
+                    stepOne.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
+
+            const initiallyOpen = options.dataset.openPanel;
+            if (initiallyOpen === 'create' || initiallyOpen === 'join') {
+                openPanel(
+                    initiallyOpen,
+                    Number.parseInt(options.dataset.createStep, 10) || 1,
+                );
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('team-join-form');
+            const codeInput = document.getElementById('team_code');
+            const previewButton = document.getElementById('team-preview-button');
+            const previewResult = document.getElementById('team-preview-result');
+            if (!form || !codeInput || !previewButton || !previewResult) return;
+
+            let previewedCode = '';
+            codeInput.addEventListener('input', () => {
+                previewedCode = '';
+                previewResult.textContent = '';
+            });
+
+            previewButton.addEventListener('click', async () => {
+                const code = codeInput.value.trim().toUpperCase();
+                previewedCode = '';
+                previewResult.textContent = '';
+                if (!/^[A-Z0-9]{6}$/.test(code)) {
+                    previewResult.textContent = 'Enter a valid six-character invite code.';
+                    return;
+                }
+
+                previewButton.disabled = true;
+                try {
+                    const response = await fetch(
+                        `${form.dataset.previewUrl}?code=${encodeURIComponent(code)}`,
+                        { headers: { 'Accept': 'application/json' } }
+                    );
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Could not find that team.');
+                    previewedCode = code;
+                    const capacity = data.is_full
+                        ? 'Team Full'
+                        : `${data.available_slots} slot${data.available_slots === 1 ? '' : 's'} available`;
+                    previewResult.textContent =
+                        `Team: ${data.name} · Hackathon: ${data.hackathon} · ` +
+                        `Members: ${data.member_count}/${data.max_members} · ${capacity}`;
+                } catch (error) {
+                    previewResult.textContent = error.message;
+                } finally {
+                    previewButton.disabled = false;
+                }
+            });
+
+            form.addEventListener('submit', event => {
+                if (codeInput.value.trim().toUpperCase() !== previewedCode) {
+                    event.preventDefault();
+                    previewResult.textContent = 'Preview this invite code before sending your request.';
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sizeSelect = document.getElementById('team_size');
+            const memberForms = document.getElementById('additional-team-members');
+            if (!sizeSelect || !memberForms) return;
+
+            const storedForm = document.getElementById('team-form-values');
+            const postedValues = storedForm ? JSON.parse(storedForm.textContent) : {};
+            const teamName = document.getElementById('team_name');
+            const hackathon = document.getElementById('hackathon');
+            if (teamName && postedValues.team_name) teamName.value = postedValues.team_name;
+            if (hackathon && postedValues.hackathon) hackathon.value = postedValues.hackathon;
+            if (postedValues.team_size) sizeSelect.value = postedValues.team_size;
+
+            const savedValues = new Map(
+                Object.entries(postedValues).filter(([name]) => name.startsWith('member_')),
+            );
+            document.querySelectorAll('#team-create-form input[name^="member_"]').forEach(input => {
+                if (Object.prototype.hasOwnProperty.call(postedValues, input.name)) {
+                    input.value = postedValues[input.name];
+                }
+            });
+            const fields = [
+                ['full_name', 'Full Name', 'text', 300],
+                ['age', 'Age', 'number', null],
+                ['college', 'University / College', 'text', 255],
+                ['phone_number', 'Phone Number', 'tel', 32],
+                ['email', 'Email', 'email', 254],
+                ['department', 'Department', 'text', 255],
+                ['year_of_study', 'Year of Study', 'text', 50],
+                ['skills', 'Skills', 'text', 2000]
+            ];
+
+            function renderMemberForms() {
+                memberForms.querySelectorAll('input').forEach(input => {
+                    savedValues.set(input.name, input.value);
+                });
+                while (memberForms.firstChild) {
+                    memberForms.removeChild(memberForms.firstChild);
+                }
+
+                const teamSize = Number.parseInt(sizeSelect.value, 10) || 1;
+                for (let memberNumber = 2; memberNumber <= teamSize; memberNumber += 1) {
+                    const fieldset = document.createElement('fieldset');
+                    fieldset.style.cssText =
+                        'border:1px solid rgba(255,87,34,.2);border-radius:12px;' +
+                        'padding:18px;background:rgba(255,87,34,.03);';
+                    const legend = document.createElement('legend');
+                    legend.textContent = `Member ${memberNumber}`;
+                    legend.style.cssText =
+                        'color:#fff;font-weight:700;padding:0 6px;';
+                    fieldset.appendChild(legend);
+
+                    const grid = document.createElement('div');
+                    grid.style.cssText =
+                        'display:grid;grid-template-columns:repeat(auto-fit,' +
+                        'minmax(min(100%,220px),1fr));gap:12px;';
+                    const inputs = [];
+
+                    fields.forEach(([fieldName, labelText, type, maxLength]) => {
+                        const label = document.createElement('label');
+                        label.style.cssText =
+                            'display:grid;gap:6px;color:var(--agency-text-muted);' +
+                            'font-size:12px;';
+                        label.appendChild(document.createTextNode(labelText));
+
+                        const input = document.createElement('input');
+                        input.name = `member_${memberNumber}_${fieldName}`;
+                        input.type = type;
+                        if (maxLength) input.maxLength = maxLength;
+                        if (fieldName === 'age') {
+                            input.min = '1';
+                            input.max = '120';
+                        }
+                        input.style.cssText =
+                            'background:#1a1310;border:1px solid var(--agency-border);' +
+                            'border-radius:8px;padding:11px;color:#fff;';
+                        input.value = savedValues.get(input.name) || '';
+                        input.addEventListener('input', () => {
+                            savedValues.set(input.name, input.value);
+                            const rowStarted = inputs.some(item => item.value.trim());
+                            inputs.forEach(item => {
+                                item.required = rowStarted;
+                            });
+                        });
+                        inputs.push(input);
+                        label.appendChild(input);
+                        grid.appendChild(label);
+                    });
+
+                    const rowStarted = inputs.some(input => input.value.trim());
+                    inputs.forEach(input => {
+                        input.required = rowStarted;
+                    });
+                    fieldset.appendChild(grid);
+                    memberForms.appendChild(fieldset);
+                }
+            }
+
+            sizeSelect.addEventListener('change', renderMemberForms);
+            renderMemberForms();
+        });
 
         // Chat Script Logic
         let chatPollInterval = null;
