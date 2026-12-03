@@ -770,6 +770,16 @@
                         <input type="text" id="year_of_study" name="year_of_study" class="form-input" value="{% if profile.year_of_study %}{{ profile.year_of_study }}{% endif %}" placeholder="e.g. 3rd Year">
                     </div>
 
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" class="form-input" min="1" max="120" value="{% if profile.age %}{{ profile.age }}{% endif %}" placeholder="Optional">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone_number">Phone Number</label>
+                        <input type="tel" id="phone_number" name="phone_number" class="form-input" maxlength="32" value="{{ profile.phone_number }}" placeholder="Optional">
+                    </div>
+
                     <div class="form-group form-group-full">
                         <label for="skills">Skills (comma-separated)</label>
                         <input type="text" id="skills" name="skills" class="form-input" value="{% if profile.skills %}{{ profile.skills }}{% endif %}" placeholder="e.g. Python, Java, JavaScript, Django">
